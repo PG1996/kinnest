@@ -209,7 +209,7 @@ Defaults (my call, owner may override): timezone Asia/Kolkata, metric units (ml,
 - All secrets/URLs in `.env`; nothing hard-coded.
 
 ## 7. Hosting and environments
-> **Decision 2026-11-15 (owner):** production runs on AWS EC2 (Mumbai) with GitHub Actions deploys, keeping the existing ngrok address. The Oracle text below is the original plan. See `deploy/AWS_SETUP.md`.
+> **Decision 2026-11-15 (owner):** production runs on AWS EC2 (Sydney) with GitHub Actions deploys, keeping the existing ngrok address. The Oracle text below is the original plan. See `deploy/AWS_SETUP.md`.
 
 Constraint: **free**. Reminders need an always-on process.
 

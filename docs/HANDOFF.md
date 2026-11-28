@@ -29,7 +29,7 @@ The real-phone checklists in `docs/MANUAL_TEST_CHECKLIST.md` are the owner's to 
 - Replies are terse (the session may have a "caveman" hook); anything written to files or commits is normal prose.
 - Plans are written with superpowers:writing-plans and approved before building. The owner chose **native execution**
   (superpowers:executing-plans: you implement every task, then one fresh reviewer checks the whole branch).
-- Hosting: moving from the Mac to **AWS EC2 Mumbai** (decided 2026-11-15; `deploy/AWS_SETUP.md`, plan `docs/superpowers/plans/2026-11-20-kinnest-aws-deploy.md`). The ngrok address stays. After the switch, real data lives on AWS and the Mac dev stack must be neutralised (see the plan, phase 5).
+- Hosting: moving from the Mac to **AWS EC2 Sydney (ap-southeast-2; the account's org policy blocks other regions)** (decided 2026-11-15; `deploy/AWS_SETUP.md`, plan `docs/superpowers/plans/2026-11-20-kinnest-aws-deploy.md`). The ngrok address stays. After the switch, real data lives on AWS and the Mac dev stack must be neutralised (see the plan, phase 5).
 - The owner is a developer; explain trade-offs briefly and ask when a decision is really theirs.
 - **The dev stack (`kinnest-dev`) holds the owner's real data too**: keep it running, never reset it or create test data in
   it, and back it up before a migration (see Dev DB snapshots below). Do not touch the `kinnest-prod` stack; the owner runs
