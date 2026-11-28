@@ -13,7 +13,7 @@ Earlier options (spec §7; conversations 2026-10-30 and 2026-11-09): Oracle Alwa
 (the spec's v2, later called "the original plan"), Hetzner/DigitalOcean, Neon/RDS, and a Cloudflare Pages split.
 
 ## Decisions (owner, 2026-11-15/16)
-- **AWS Mumbai (`ap-south-1`)**:
+- **AWS Sydney (`ap-southeast-2`; the account's org policy blocks other regions)**:
   - One `t4g.small` (ARM64, 2 GB) on Ubuntu 24.04 with 20 GB gp3.
   - Default (shared) tenancy, CPU credits `standard`.
   - Postgres stays in Docker on the VM.
@@ -130,7 +130,7 @@ must be at or past the dev DB's migration head.
    - `docs/CHANGES.md` is updated in the same commit.
 
 ## Phase 1: AWS account (owner, guided by `AWS_SETUP.md`)
-1. MFA on the root user, an admin user through IAM Identity Center, budget alerts at $1, $10 and $20, region `ap-south-1`.
+1. MFA on the root user, an admin user through IAM Identity Center, budget alerts at $1, $10 and $20, region `ap-southeast-2`.
 2. **S3 bucket** `kinnest-backups-<random>`:
    - Block Public Access on, SSE-S3 encryption, **versioning on**, so an overwritten backup or release can be recovered.
    - Lifecycle rules:
@@ -143,7 +143,7 @@ must be at or past the dev DB's migration head.
      | Noncurrent versions | 30 days |
 
    - Size: a dump is 27 KB today, so the bucket stays under 100 MB for years, costing under one cent a month at about
-     $0.025/GB (unverified Mumbai price).
+     $0.025/GB (unverified Sydney price).
 3. **IAM**, least privilege:
    - **Instance role `kinnest-ec2`**:
      - `AmazonSSMManagedInstanceCore`.

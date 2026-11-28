@@ -1,4 +1,4 @@
-# Running Kinnest on AWS (EC2 in Mumbai)
+# Running Kinnest on AWS (EC2 in Sydney)
 
 The same Docker stack that ran on the Mac runs on one small VM. GitHub Actions builds the images and sends each release;
 nothing is built or pulled from Git on the VM. Design and decisions: `docs/superpowers/plans/2026-11-20-kinnest-aws-deploy.md`.
@@ -18,7 +18,7 @@ family phones -> ngrok address -> ngrok container on the VM -> Caddy -> API   (n
 - Secrets live only in `/opt/kinnest/.env` (root, mode 600) and your password manager. Never in a bundle, an SSM command or GitHub.
 
 ## 1. AWS account
-1. MFA on the root user, an admin user (IAM Identity Center), budget alerts at $1, $10 and $20. Region **ap-south-1**.
+1. MFA on the root user, an admin user (IAM Identity Center), budget alerts at $1, $10 and $20. Region **ap-southeast-2**.
 2. S3 bucket `kinnest-<random>`: Block Public Access on, default encryption SSE-S3, **versioning on**. Lifecycle rules: expire
    `db/` and `migration/` after 30 days, `releases/` after 90 days, noncurrent versions after 30 days.
 3. IAM role `kinnest-ec2` (EC2 trust), with the managed policy `AmazonSSMManagedInstanceCore` and this inline policy:
@@ -29,9 +29,12 @@ family phones -> ngrok address -> ngrok container on the VM -> Caddy -> API   (n
      {"Effect":"Allow","Action":["s3:PutObject","s3:GetObject"],"Resource":"arn:aws:s3:::BUCKET/db/*"}]}
    ```
 4. IAM OIDC provider `token.actions.githubusercontent.com` (audience `sts.amazonaws.com`) and role `kinnest-github-deploy`:
-   - trust condition: `sub` equals `repo:PG1996/kinnest:environment:production`, `aud` equals `sts.amazonaws.com`;
+   - trust condition: `aud` equals `sts.amazonaws.com`, and `sub` equals the repo's token subject. GitHub may send the ID form
+     `repo:PG1996@<owner-id>/kinnest@<repo-id>:environment:production` instead of the plain name; if the login fails with
+     "Not authorized to perform sts:AssumeRoleWithWebIdentity", print the real `sub` in a workflow step and copy it. The IDs never
+     change unless the repo is deleted or transferred;
    - inline policy: `s3:PutObject` on `arn:aws:s3:::BUCKET/releases/*`; `ssm:SendCommand` on the instance ARN and on
-     `arn:aws:ssm:ap-south-1::document/AWS-RunShellScript`; `ssm:GetCommandInvocation` on `*`.
+     `arn:aws:ssm:ap-southeast-2::document/AWS-RunShellScript`; `ssm:GetCommandInvocation` on `*`.
 5. EC2: `t4g.small`, Ubuntu 24.04 LTS arm64, 20 GB gp3, default (shared) tenancy, credit specification **standard**,
    **IMDSv2 required with hop limit 1**, a security group with **no inbound rules**, auto-assigned public IPv4, instance
    profile `kinnest-ec2`. Optional: a Data Lifecycle Manager policy for daily EBS snapshots, keeping 7.
