@@ -89,6 +89,31 @@ install -m 600 /dev/null /opt/kinnest/.env && nano /opt/kinnest/.env
 - Monthly: restore the newest S3 backup into `kinnest_restored` and compare counts. Before day 150 of the AWS Free plan,
   move to the Paid plan or the account closes.
 
+## 6. Move to your own domain (Cloudflare named tunnel)
+The app can be served from your own domain instead of the free ngrok address, with no ngrok limits. The origin changes, so every
+phone installs the app again and turns reminders on again. Run both tunnels at the same time while phones move, then retire ngrok.
+1. Cloudflare dashboard -> Networking -> Tunnels -> Create a tunnel (Cloudflared), named `kinnest-aws`. Copy the token to your
+   password manager. Add a published application: domain `kinnest.fyi` (subdomain empty), service URL `http://caddy:80`.
+2. Merge the change that adds the `cloudflared` profile (the deploy ships it; nothing restarts differently yet).
+3. On the VM, add the token without echoing it, then switch on both tunnels and the new address:
+   ```bash
+   read -rs T; echo
+   grep -v '^CLOUDFLARE_TUNNEL_TOKEN=' /opt/kinnest/.env > /opt/kinnest/.env.new
+   printf 'CLOUDFLARE_TUNNEL_TOKEN=%s\n' "$T" >> /opt/kinnest/.env.new
+   chmod 600 /opt/kinnest/.env.new && mv /opt/kinnest/.env.new /opt/kinnest/.env; unset T
+   sed -i 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=worker,ngrok,cloudflared/' /opt/kinnest/.env
+   sed -i 's#^PUBLIC_BASE_URL=.*#PUBLIC_BASE_URL=https://kinnest.fyi#' /opt/kinnest/.env
+   /opt/kinnest/current/deploy/deploy.sh
+   curl -s https://kinnest.fyi/api/health; docker logs --tail 5 kinnest-prod-cloudflared-1
+   ```
+   Links and Google sign-in now use the new address. Signing in from the old address lands on the new one (cookies are per address).
+4. Google Cloud console: add the redirect URI `https://kinnest.fyi/api/auth/google/callback` (keep the old one for now).
+5. Each phone: open `https://kinnest.fyi`, sign in, Add to Home Screen, turn on reminders, then delete the old app. A phone with both
+   installed gets every reminder twice until the old one is removed.
+6. After every phone moved and a few clean days: set `COMPOSE_PROFILES=worker,cloudflared`, run `deploy.sh`, remove the old Google
+   redirect URI and stop using ngrok.
+Rollback during the overlap: put the ngrok address back in `PUBLIC_BASE_URL` and run `deploy.sh`; the ngrok container never stopped.
+
 ## Day to day
 - Deploy: merge to `main`. Redeploy an older commit: Actions -> deploy -> Run workflow, `ref` = the commit.
 - `.env` change: edit `/opt/kinnest/.env` on the VM, then `/opt/kinnest/current/deploy/deploy.sh`.

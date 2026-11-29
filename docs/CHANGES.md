@@ -177,6 +177,8 @@ The real-use stack (`kinnest-prod`) has not been checked against this list. Take
   Caddy now publishes only `127.0.0.1:${CADDY_HTTP_PORT:-8080}`.
 - New: `deploy/deploy.sh`, `deploy/ec2-setup.sh`, `deploy/systemd/kinnest-backup.{service,timer}`, `.github/workflows/{ci,deploy}.yml`,
   `deploy/AWS_SETUP.md`. `backup.sh` reads `BACKUP_*` from `.env` and `BACKUP_ENDPOINT` is optional (plain AWS S3).
+- Compose profile `cloudflared` (Cloudflare named tunnel, `CLOUDFLARE_TUNNEL_TOKEN`) as an alternative to `ngrok`; `deploy.sh` checks the
+  token. Steps for moving the family to `kinnest.fyi`: `deploy/AWS_SETUP.md` section 6.
 
 ### Dev setup
 - vite preview accepts Tailscale Funnel and ngrok hosts.
