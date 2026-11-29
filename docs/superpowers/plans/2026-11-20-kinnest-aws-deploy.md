@@ -250,6 +250,35 @@ Run the steps in this order.
   - Downloads use short-lived presigned URLs, which keep files off ngrok's 1 GB.
   - Size is about 0.3–0.5 GB a year.
 
+## Phase 6: Move to the owner's domain `kinnest.fyi` (Cloudflare named tunnel; no downtime)
+Replaces the free ngrok address, with no ngrok limits (about 1 GB/month outbound, one agent per address). The origin changes, so
+every phone installs the app again and turns reminders on again. The VM still has no inbound ports: the tunnel dials out.
+Both tunnels run at the same time while phones move.
+
+1. **Cloudflare dashboard (owner):**
+   - Networking -> Tunnels -> Create a tunnel (Cloudflared), named `kinnest-aws`. Zero Trust is not needed.
+   - Copy the tunnel token into the password manager. Never put it in the repo or chat.
+   - Published application: subdomain empty, domain `kinnest.fyi`, service URL `http://caddy:80` (with the scheme).
+2. **Repo (branch `cloudflared-tunnel`):** compose profile `cloudflared` (`cloudflare/cloudflared:2026.11.2`, `TUNNEL_TOKEN` from
+   `CLOUDFLARE_TUNNEL_TOKEN`); `deploy.sh` requires the token when the profile is on; `.env.example`, a CI compose check and docs.
+   The app needs no change: every URL comes from `PUBLIC_BASE_URL`.
+3. **Merge the PR.** The deploy ships the new bundle; nothing restarts differently yet.
+4. **On the VM:** add the token without echoing it (`read -rs T`, then write the line with `printf`, `chmod 600`), set
+   `COMPOSE_PROFILES=worker,ngrok,cloudflared` and `PUBLIC_BASE_URL=https://kinnest.fyi`, run
+   `/opt/kinnest/current/deploy/deploy.sh`. Check `curl -s https://kinnest.fyi/api/health` and
+   `docker logs --tail 5 kinnest-prod-cloudflared-1`. The exact commands are in `deploy/AWS_SETUP.md` section 6.
+   Links and Google sign-in now use the new address; signing in from the old address lands on the new one (cookies are per address).
+5. **Google Cloud console:** add the redirect URI `https://kinnest.fyi/api/auth/google/callback`; keep the old one until step 7.
+6. **Each family phone:** open `https://kinnest.fyi`, sign in, Add to Home Screen, turn on reminders, then delete the old app.
+   A phone with both installed gets every reminder twice until the old one is removed. The worker deletes the old push subscription
+   once the browser drops it (`worker/reminders.py`).
+7. **Retire ngrok** after all phones moved and a few clean days: `COMPOSE_PROFILES=worker,cloudflared`, run `deploy.sh`, remove the old
+   Google redirect URI and the ngrok vars. A later PR can delete the `ngrok` service.
+
+**Rollback during the overlap:** put the ngrok address back in `PUBLIC_BASE_URL` and run `deploy.sh`; the ngrok container never stopped.
+**Checks:** `https://kinnest.fyi/api/health` ok, tunnel Healthy in the dashboard, sign-in by magic link and by Google, a reminder
+arrives, worker logs clean, ngrok traffic drops to zero before step 7.
+
 ## Security rules (summary)
 | Risk | Guard |
 |---|---|
