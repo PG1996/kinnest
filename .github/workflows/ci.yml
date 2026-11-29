@@ -67,4 +67,6 @@ jobs:
           docker compose -f deploy/docker-compose.prod.yml --env-file .env config -q
           COMPOSE_PROFILES=worker,ngrok NGROK_DOMAIN=d.example NGROK_AUTHTOKEN=t \
             docker compose -f deploy/docker-compose.prod.yml --env-file .env config -q
+          COMPOSE_PROFILES=worker,cloudflared CLOUDFLARE_TUNNEL_TOKEN=t \
+            docker compose -f deploy/docker-compose.prod.yml --env-file .env config -q
           docker compose -f deploy/docker-compose.prod.yml -f deploy/docker-compose.build.yml --env-file .env config -q

@@ -33,6 +33,9 @@ profiles=$(env_value COMPOSE_PROFILES)
 if [[ ",$profiles," == *,ngrok,* ]]; then
   [ -n "$(env_value NGROK_AUTHTOKEN)" ] && [ -n "$(env_value NGROK_DOMAIN)" ] || die "COMPOSE_PROFILES has ngrok: set NGROK_AUTHTOKEN and NGROK_DOMAIN in .env"
 fi
+if [[ ",$profiles," == *,cloudflared,* ]]; then
+  [ -n "$(env_value CLOUDFLARE_TUNNEL_TOKEN)" ] || die "COMPOSE_PROFILES has cloudflared: set CLOUDFLARE_TUNNEL_TOKEN in .env"
+fi
 
 COMPOSE="$COMPOSE_BIN -f deploy/docker-compose.prod.yml --env-file .env --env-file digests.env"
 export COMPOSE
